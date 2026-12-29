@@ -7,21 +7,56 @@ import { HeroBackdrop } from "./HeroBackdrop";
 
 export function TourHero() {
   return (
-    <section className="relative flex min-h-[88svh] items-end bg-char text-ivory">
-      <HeroBackdrop src={renderSrc("02")} alt="3D render of a luxury master suite with a sculpted wall panel and backlit wardrobes" />
-      <div className="wrap relative w-full pb-[clamp(50px,8vh,90px)] pt-32">
-        <nav aria-label="Breadcrumb" className="mb-5 text-xs uppercase tracking-[0.14em] text-ivory/70">
-          <Link href="/" className="hover:text-gold">Home</Link> / 3D Interior Design Visualisation
+    <section className="hero-tour">
+      <HeroBackdrop
+        src={renderSrc("02")}
+        alt="3D render of a luxury master suite with a sculpted wall panel and backlit wardrobes"
+        scrim="strong"
+      />
+      <div className="wrap relative z-10 w-full pb-[clamp(48px,7vh,80px)] pt-12 md:pt-16">
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-5 flex flex-wrap items-center gap-2 text-[0.7rem] uppercase tracking-[0.16em] text-ivory/80"
+        >
+          <Link href="/" className="transition hover:text-gold">
+            Home
+          </Link>
+          <span aria-hidden className="text-ivory/45">/</span>
+          <span aria-current="page" className="text-ivory">
+            3D Interior Design Visualisation
+          </span>
         </nav>
-        <motion.h1 className="max-w-[14ch] text-[clamp(2.8rem,8vw,7rem)]" initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 1.2, ease: [0.2, 0.7, 0.2, 1] }}>
+
+        <motion.h1
+          className="hero-tour-h1"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.15, duration: 0.75, ease: [0.2, 0.7, 0.2, 1] }}
+        >
           See your space before it is built.
         </motion.h1>
-        <motion.p className="my-6 max-w-[520px] text-ivory/85" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.5, duration: 1 }}>
+
+        <motion.p
+          className="hero-tour-lead my-6"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.35, duration: 0.65 }}
+        >
           Photorealistic 3D designs let you walk through layouts, materials and lighting first, so every decision is made with confidence.
         </motion.p>
-        <motion.div className="flex flex-wrap gap-3.5" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.7, duration: 1 }}>
-          <a href="#tour" className="btn btn-solid">Take the virtual tour</a>
-          <a href="#gallery" className="btn">View the 3D designs</a>
+
+        <motion.div
+          className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-3.5"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5, duration: 0.65 }}
+        >
+          <a href="#tour" className="btn btn-solid w-full sm:w-auto">
+            Take the virtual tour
+          </a>
+          <a href="#gallery" className="btn w-full text-ivory sm:w-auto">
+            View the 3D designs
+          </a>
         </motion.div>
       </div>
     </section>

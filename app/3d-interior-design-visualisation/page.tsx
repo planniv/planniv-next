@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { EnquiryButton } from "@/components/EnquiryProvider";
 import { Gallery } from "@/components/Gallery";
+import { WhatsAppIcon } from "@/components/Header";
 import { Reveal } from "@/components/Reveal";
 import { Timeline } from "@/components/Timeline";
 import { TourHero } from "@/components/TourHero";
 import { VirtualTour } from "@/components/VirtualTour";
-import { benefits, faq, TOUR_PATH, workflow } from "@/lib/content";
+import { benefits, faq, getWhatsAppHref, TOUR_PATH, workflow } from "@/lib/content";
 import { renderSrc } from "@/lib/renders";
 
 export const metadata: Metadata = {
@@ -40,17 +41,23 @@ const jsonLd = {
 };
 
 export default function VisualisationPage() {
+  const whatsappHref = getWhatsAppHref(
+    "Hello PLANNIV Interior, I would like to enquire about 3D interior design visualisation for my space.",
+  );
+
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <TourHero />
 
-      <section id="tour" className="sec bg-char text-ivory">
+      <section id="tour" className="bg-char pb-[clamp(64px,9vw,120px)] pt-12 text-ivory md:pt-16">
         <div className="wrap">
           <Reveal>
             <span className="eyebrow">Virtual home tour</span>
-            <h2 className="h2 max-w-[16ch]">Walk through the home.</h2>
-            <p className="mt-5 max-w-[520px] text-ivory/70">A guided walkthrough from the front door to the kitchen. Let it play, pause on any view, or jump to a room.</p>
+            <h2 className="h2">Walk through the home.</h2>
+            <p className="mt-4 max-w-[560px] text-ivory/75">
+              A guided walkthrough from the front door to the kitchen. Let it play, pause on any view, or jump directly to a room.
+            </p>
           </Reveal>
           <VirtualTour />
         </div>
@@ -132,7 +139,18 @@ export default function VisualisationPage() {
           <Reveal>
             <h2 className="mb-6 text-[clamp(2.5rem,6vw,5rem)]">Let’s visualise your space.</h2>
             <p className="mx-auto mb-9 max-w-[520px] text-ivory/70">Share your plan or your idea. We’ll show you how it can look before a single change is made.</p>
-            <EnquiryButton>Start Your Project</EnquiryButton>
+            <div className="flex flex-col items-stretch justify-center gap-3.5 sm:flex-row sm:flex-wrap sm:items-center">
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-wa-dark w-full sm:w-auto"
+              >
+                <WhatsAppIcon className="size-[16px] text-[#4cc37a]" />
+                Chat on WhatsApp
+              </a>
+              <EnquiryButton className="btn btn-solid w-full sm:w-auto">Start Your Project</EnquiryButton>
+            </div>
           </Reveal>
         </div>
       </section>

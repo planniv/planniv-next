@@ -13,8 +13,8 @@ import { EnquiryButton } from "./EnquiryProvider";
 const n = tourStops.length;
 const rooms = [...new Set(tourStops.map((s) => s.room))];
 const KEN_BURNS = [[1.5, -0.6], [-1.6, 0.6], [1, 0.8], [-1, -0.8]] as const;
-const pill = "border border-ivory/50 bg-char/50 px-3.5 py-2 text-[0.7rem] uppercase tracking-[0.14em] backdrop-blur transition hover:bg-gold hover:text-char aria-pressed:border-gold aria-pressed:bg-gold aria-pressed:text-char";
-const ctl = "grid size-11 place-items-center border border-ivory/50 bg-char/50 backdrop-blur transition hover:border-gold hover:bg-gold hover:text-char";
+const pill = "min-h-[38px] border border-ivory/50 bg-char/65 px-3 py-1.5 text-[0.66rem] uppercase tracking-[0.13em] backdrop-blur transition hover:bg-gold hover:text-char aria-pressed:border-gold aria-pressed:bg-gold aria-pressed:text-char sm:px-3.5 sm:py-2 sm:text-[0.7rem]";
+const ctl = "grid size-11 cursor-pointer place-items-center border border-ivory/50 bg-char/65 backdrop-blur transition hover:border-gold hover:bg-gold hover:text-char";
 
 /** Guided walkthrough: cinematic slides, ambient sound, optional voice-over and a closing logo card. */
 export function VirtualTour() {
@@ -121,7 +121,7 @@ export function VirtualTour() {
           if (Math.abs(d) > 45) go(cur + (d < 0 ? 1 : -1));
           touchX.current = null;
         }}
-        className="relative mt-11 aspect-[4/5] overflow-hidden bg-black text-ivory outline-offset-4 [&:fullscreen]:aspect-auto [&:fullscreen]:h-screen [&:fullscreen]:w-screen sm:aspect-[16/9]"
+        className="relative mt-9 aspect-[4/5] min-h-[430px] overflow-hidden bg-black text-ivory outline-offset-4 sm:mt-11 sm:aspect-[16/9] sm:min-h-0 [&:fullscreen]:aspect-auto [&:fullscreen]:h-screen [&:fullscreen]:w-screen"
       >
         <AnimatePresence initial={false}>
           {stop && (
@@ -140,9 +140,10 @@ export function VirtualTour() {
         <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-char/25 via-transparent via-30% to-char/85" />
 
         {stop && (
-          <div className="absolute bottom-[112px] left-[clamp(16px,3vw,44px)] z-[2] max-w-full sm:bottom-[clamp(44px,6vw,80px)] sm:max-w-[70%]" aria-live="polite">
-            <small className="block text-[0.7rem] uppercase tracking-[0.26em] text-gold">{stop.room} · {cur + 1} / {n}</small>
-            <b className="mt-1.5 block font-serif text-[clamp(1.5rem,3.6vw,3.2rem)] font-medium leading-[1.08]">{stop.view}</b>
+          <div className="absolute bottom-[118px] inset-x-[clamp(16px,3vw,44px)] z-[2] sm:bottom-[clamp(44px,6vw,80px)] sm:right-auto sm:max-w-[65%]" aria-live="polite">
+            <small className="block text-[0.68rem] uppercase tracking-[0.24em] text-gold">{stop.room} · {cur + 1} / {n}</small>
+            <b className="mt-1.5 block font-serif text-[clamp(1.45rem,3.6vw,3.1rem)] font-medium leading-[1.08]">{stop.view}</b>
+            <p className="mt-1.5 line-clamp-2 max-w-[440px] text-xs text-ivory/75 sm:text-sm">{stop.line}</p>
           </div>
         )}
 
@@ -168,7 +169,7 @@ export function VirtualTour() {
         </motion.div>
 
         {/* Sound options */}
-        <div className="absolute right-[clamp(10px,2vw,22px)] top-[clamp(10px,2vw,22px)] z-[5] flex flex-wrap justify-end gap-2">
+        <div className="absolute inset-x-3 top-3 z-[5] flex flex-wrap gap-1.5 sm:left-auto sm:right-[clamp(12px,2vw,22px)] sm:top-[clamp(12px,2vw,22px)] sm:justify-end sm:gap-2">
           <button
             className={pill}
             aria-pressed={musicOn}
@@ -238,7 +239,7 @@ export function VirtualTour() {
         ))}
       </div>
       <p className="mt-5 max-w-xl text-sm text-ivory/55">
-        This walkthrough is assembled from the 3D design visualisations in the gallery below. Rooms shown are design previews, not completed projects. Music is generated in your browser and the voice-over uses your device’s voice.{" "}
+        This walkthrough showcases a complete residential interior tour across entrance, living, dining, modular kitchen, master &amp; kids bedrooms, and modern bathrooms. Music is generated in your browser and the voice-over uses your device’s voice.{" "}
         <Link href="/" className="underline decoration-gold underline-offset-4">Back to home</Link>
       </p>
     </div>

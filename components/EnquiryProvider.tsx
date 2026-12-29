@@ -3,20 +3,31 @@
 import { X } from "lucide-react";
 import { createContext, useCallback, useContext, useRef, useState, type FormEvent, type ReactNode } from "react";
 
-type Ctx = { open: () => void };
+export type EnquiryPreset = {
+  eyebrow?: string;
+  heading?: string;
+  type?: string;
+  message?: string;
+};
+
+type Ctx = { open: (preset?: EnquiryPreset) => void };
 const EnquiryContext = createContext<Ctx>({ open: () => {} });
 export const useEnquiry = () => useContext(EnquiryContext);
 
 type Status = "idle" | "sending" | "sent" | "error";
 
+const TYPES = ["Residential", "Commercial", "Kitchen", "Furniture", "Renovation"];
+
 export function EnquiryProvider({ children }: { children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
+  const [preset, setPreset] = useState<EnquiryPreset>({});
 
-  const open = useCallback(() => {
+  const open = useCallback((next?: EnquiryPreset) => {
     setStatus("idle");
     setError("");
+    setPreset(next ?? {});
     dialog.current?.showModal();
   }, []);
 
@@ -44,8 +55,10 @@ export function EnquiryProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  const field = "mt-1.5 w-full border-0 border-b border-ink/30 bg-transparent py-3 text-base font-light text-ink outline-none focus:border-gold";
-  const lab = "block text-[0.72rem] uppercase tracking-[0.2em] text-grey";
+  // `text-base` (16px) prevents iOS Safari from auto-zooming on input focus.
+  const field = "mt-1.5 w-full border-0 border-b border-ink/30 bg-transparent py-3 text-base font-light text-ink outline-none transition focus:border-gold";
+  const lab = "block text-[0.72rem] uppercase tracking-[0.18em] text-grey";
+  const formKey = `${preset.type ?? ""}-${preset.message ?? ""}-${status}`;
 
   return (
     <EnquiryContext.Provider value={{ open }}>
@@ -54,43 +67,85 @@ export function EnquiryProvider({ children }: { children: ReactNode }) {
         ref={dialog}
         aria-label="Project enquiry"
         onClick={(e) => e.target === dialog.current && dialog.current?.close()}
-        className="m-auto max-h-[92svh] w-[min(640px,94vw)] overflow-auto bg-ivory p-0 text-ink backdrop:bg-char/70"
+        className="m-auto max-h-[92dvh] w-[min(640px,95vw)] overflow-y-auto overscroll-contain bg-ivory p-0 text-ink backdrop:bg-char/75"
       >
-        <div className="relative p-6 sm:p-12">
-          <button aria-label="Close" onClick={() => dialog.current?.close()} className="absolute right-3 top-3 grid size-11 place-items-center">
-            <X size={22} />
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-ink/10 bg-ivory/95 px-5 py-3.5 backdrop-blur sm:px-10">
+          <span className="text-[0.68rem] uppercase tracking-[0.22em] text-gold">
+            {preset.eyebrow ?? "Start your project"}
+          </span>
+          <button
+            type="button"
+            aria-label="Close enquiry form"
+            onClick={() => dialog.current?.close()}
+            className="grid size-10 cursor-pointer place-items-center rounded-full text-ink transition hover:bg-beige"
+          >
+            <X size={20} />
           </button>
-          <span className="eyebrow">Start your project</span>
-          <h2 className="text-[clamp(2rem,4vw,3rem)]">Tell us what you envision.</h2>
+        </div>
+
+        <div className="p-5 sm:p-10">
+          <h2 className="text-[clamp(1.85rem,4vw,2.85rem)] leading-tight">
+            {preset.heading ?? "Tell us what you envision."}
+          </h2>
+          <p className="mt-2 text-sm text-grey">
+            Share your room type, approximate timeline and requirements — we’ll get back to discuss next steps.
+          </p>
 
           {status === "sent" ? (
-            <div role="status" className="mt-8">
+            <div role="status" className="mt-8 border-t border-ink/10 pt-6">
               <h3 className="text-3xl">Thank you.</h3>
               <p className="mt-2 text-grey">We have received your enquiry and will be in touch shortly.</p>
-              <button className="btn mt-6" onClick={() => dialog.current?.close()}>Close</button>
+              <button type="button" className="btn mt-6 w-full sm:w-auto" onClick={() => dialog.current?.close()}>
+                Close
+              </button>
             </div>
           ) : (
-            <form onSubmit={onSubmit} noValidate className="mt-7 grid gap-5">
+            <form key={formKey} onSubmit={onSubmit} noValidate className="mt-6 grid gap-5">
               <input type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
               <div className="grid gap-5 sm:grid-cols-2">
-                <label className={lab}>Name<input name="name" autoComplete="name" required className={field} /></label>
-                <label className={lab}>Phone or email<input name="contact" autoComplete="email" required className={field} /></label>
+                <label className={lab}>
+                  Name
+                  <input name="name" autoComplete="name" placeholder="Your full name" required className={field} />
+                </label>
+                <label className={lab}>
+                  Phone or email
+                  <input name="contact" autoComplete="email" placeholder="How should we reach you?" required className={field} />
+                </label>
               </div>
               <div className="grid gap-5 sm:grid-cols-2">
-                <label className={lab}>Space type
-                  <select name="type" className={field}>
-                    <option>Residential</option><option>Commercial</option><option>Kitchen</option><option>Furniture</option><option>Renovation</option>
+                <label className={lab}>
+                  Space type
+                  <select name="type" defaultValue={preset.type ?? "Residential"} className={field}>
+                    {TYPES.map((t) => (
+                      <option key={t} value={t}>{t}</option>
+                    ))}
                   </select>
                 </label>
-                <label className={lab}>Timeline
+                <label className={lab}>
+                  Timeline
                   <select name="time" className={field}>
-                    <option>Within 3 months</option><option>3–6 months</option><option>Just exploring</option>
+                    <option>Within 3 months</option>
+                    <option>3–6 months</option>
+                    <option>Just exploring</option>
                   </select>
                 </label>
               </div>
-              <label className={lab}>About your space<textarea name="message" rows={3} className={field} /></label>
-              <p role="alert" className="min-h-5 text-sm text-red-800">{error}</p>
-              <button type="submit" disabled={status === "sending"} className="btn btn-solid justify-self-start disabled:opacity-60">
+              <label className={lab}>
+                About your space
+                <textarea
+                  name="message"
+                  rows={3}
+                  defaultValue={preset.message ?? ""}
+                  placeholder="Rooms, approximate size, style preference or questions..."
+                  className={field}
+                />
+              </label>
+              {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
+              <button
+                type="submit"
+                disabled={status === "sending"}
+                className="btn btn-solid w-full justify-self-start disabled:opacity-60 sm:w-auto"
+              >
                 {status === "sending" ? "Sending…" : "Send Enquiry"}
               </button>
             </form>
@@ -101,7 +156,19 @@ export function EnquiryProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export function EnquiryButton({ children, className = "btn btn-solid" }: { children: ReactNode; className?: string }) {
+export function EnquiryButton({
+  children,
+  className = "btn btn-solid",
+  preset,
+}: {
+  children: ReactNode;
+  className?: string;
+  preset?: EnquiryPreset;
+}) {
   const { open } = useEnquiry();
-  return <button type="button" onClick={open} className={className}>{children}</button>;
+  return (
+    <button type="button" onClick={() => open(preset)} className={className}>
+      {children}
+    </button>
+  );
 }
